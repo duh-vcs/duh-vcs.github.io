@@ -1,0 +1,307 @@
+/* DUH's space theme. The violet is DUH Studio's icon (#7C3AED); the sky
+   is layered behind every page: a nebula on <html>, two layers of stars on
+   body::before and ::after, drifting and twinkling. Panels over it are
+   glass. Everything that moves stops for prefers-reduced-motion. */
+
+/* ---- Colours ------------------------------------------------------- */
+
+:root {
+	--duh-font-display: 'Space Grotesk Variable', var(--sl-font-system);
+	--sl-font: var(--sl-font-system);
+
+	/* Dark: deep space, greys tinted violet. */
+	--sl-color-accent-low: #2a1650;
+	--sl-color-accent: #8b5cf6;
+	--sl-color-accent-high: #ddd0fb;
+	--sl-color-white: #ffffff;
+	--sl-color-gray-1: #ece9fb;
+	--sl-color-gray-2: #c3bedd;
+	--sl-color-gray-3: #8e88ad;
+	--sl-color-gray-4: #5a5478;
+	--sl-color-gray-5: #393355;
+	--sl-color-gray-6: #1d1935;
+	--sl-color-black: #07061a;
+
+	--duh-space: #05041a;
+	--duh-nebula-1: rgb(124 58 237 / 0.28);
+	--duh-nebula-2: rgb(34 211 238 / 0.14);
+	--duh-nebula-3: rgb(236 72 153 / 0.12);
+	--duh-star: 255 255 255;
+	--duh-stars-opacity: 0.9;
+	/* The header: no blur (it drew a stray band across the light header in
+	   Chrome), so solid enough to hide text scrolling under it. */
+	--duh-nav: rgb(9 7 30 / 0.88);
+	--duh-glass: rgb(20 16 48 / 0.45);
+	--duh-glass-strong: rgb(20 16 48 / 0.7);
+	--duh-glass-border: rgb(167 139 250 / 0.22);
+	--duh-orbit: rgb(167 139 250 / 0.3);
+}
+
+:root[data-theme='light'] {
+	/* Light: the same sky at dawn. */
+	--sl-color-accent-low: #ede5fd;
+	--sl-color-accent: #6d28d9;
+	--sl-color-accent-high: #3b1680;
+	--sl-color-white: #120d2b;
+	--sl-color-gray-1: #221b45;
+	--sl-color-gray-2: #3d3663;
+	--sl-color-gray-3: #625a8a;
+	--sl-color-gray-4: #9a93bd;
+	--sl-color-gray-5: #d3cdee;
+	--sl-color-gray-6: #ece8fb;
+	--sl-color-gray-7: #f5f3fe;
+	--sl-color-black: #fbfaff;
+
+	--duh-space: #f7f5ff;
+	--duh-nebula-1: rgb(139 92 246 / 0.16);
+	--duh-nebula-2: rgb(34 211 238 / 0.12);
+	--duh-nebula-3: rgb(236 72 153 / 0.08);
+	--duh-star: 91 33 182;
+	--duh-stars-opacity: 0.35;
+	--duh-nav: rgb(251 250 255 / 0.9);
+	--duh-glass: rgb(255 255 255 / 0.55);
+	--duh-glass-strong: rgb(255 255 255 / 0.8);
+	--duh-glass-border: rgb(109 40 217 / 0.16);
+	--duh-orbit: rgb(109 40 217 / 0.25);
+}
+
+/* ---- The sky ------------------------------------------------------- */
+
+html {
+	background-color: var(--duh-space);
+	background-image:
+		radial-gradient(ellipse 60% 50% at 15% 10%, var(--duh-nebula-1), transparent 70%),
+		radial-gradient(ellipse 50% 45% at 90% 30%, var(--duh-nebula-2), transparent 70%),
+		radial-gradient(ellipse 70% 50% at 60% 100%, var(--duh-nebula-3), transparent 70%);
+	background-attachment: fixed;
+}
+
+body {
+	background: transparent;
+}
+
+body::before,
+body::after {
+	content: '';
+	position: fixed;
+	inset: -50% 0 0;
+	z-index: -1;
+	pointer-events: none;
+	opacity: var(--duh-stars-opacity);
+}
+
+/* Small, many, drifting slowly upwards. */
+body::before {
+	--s: rgb(var(--duh-star) / 0.85);
+	background-image:
+		radial-gradient(1px 1px at 23px 41px, var(--s), transparent 60%),
+		radial-gradient(1px 1px at 97px 163px, var(--s), transparent 60%),
+		radial-gradient(1px 1px at 151px 19px, var(--s), transparent 60%),
+		radial-gradient(1px 1px at 201px 109px, var(--s), transparent 60%),
+		radial-gradient(1.5px 1.5px at 61px 211px, var(--s), transparent 60%),
+		radial-gradient(1px 1px at 179px 233px, var(--s), transparent 60%),
+		radial-gradient(1px 1px at 131px 89px, var(--s), transparent 60%),
+		radial-gradient(1px 1px at 11px 127px, var(--s), transparent 60%);
+	background-size: 247px 251px;
+	animation: duh-drift 240s linear infinite;
+}
+
+/* Fewer, brighter, twinkling. */
+body::after {
+	--s: rgb(var(--duh-star) / 1);
+	background-image:
+		radial-gradient(2px 2px at 71px 83px, var(--s), transparent 60%),
+		radial-gradient(1.5px 1.5px at 311px 47px, var(--s), transparent 60%),
+		radial-gradient(2px 2px at 223px 297px, var(--s), transparent 60%),
+		radial-gradient(1.5px 1.5px at 379px 211px, var(--s), transparent 60%),
+		radial-gradient(2.5px 2.5px at 143px 359px, rgb(196 181 253), transparent 60%),
+		radial-gradient(2px 2px at 29px 263px, rgb(165 243 252), transparent 60%);
+	background-size: 419px 401px;
+	animation:
+		duh-drift-far 400s linear infinite,
+		duh-twinkle 5s ease-in-out infinite alternate;
+}
+
+@keyframes duh-drift {
+	to {
+		background-position: 0 -251px;
+	}
+}
+@keyframes duh-drift-far {
+	to {
+		background-position: 0 -401px;
+	}
+}
+@keyframes duh-twinkle {
+	from {
+		opacity: calc(var(--duh-stars-opacity) * 0.45);
+	}
+	to {
+		opacity: var(--duh-stars-opacity);
+	}
+}
+
+/* A shooting star now and then, on the home page. */
+[data-has-hero] .main-frame::before {
+	content: '';
+	position: fixed;
+	top: 12%;
+	left: 70%;
+	z-index: -1;
+	width: 140px;
+	height: 1px;
+	background: linear-gradient(90deg, rgb(var(--duh-star) / 0.9), transparent);
+	transform: rotate(-35deg);
+	opacity: 0;
+	pointer-events: none;
+	animation: duh-shoot 11s ease-in 3s infinite;
+}
+@keyframes duh-shoot {
+	0% {
+		opacity: 0;
+		translate: 0 0;
+	}
+	2% {
+		opacity: 1;
+	}
+	8%,
+	100% {
+		opacity: 0;
+		translate: -420px 300px;
+	}
+}
+
+/* ---- Glass --------------------------------------------------------- */
+
+:root {
+	--sl-color-bg-nav: var(--duh-nav);
+	--sl-color-bg-sidebar: transparent;
+	--sl-color-hairline-shade: var(--duh-glass-border);
+	--sl-color-hairline: var(--duh-glass-border);
+	--sl-color-hairline-light: var(--duh-glass-border);
+}
+
+/* Native dropdown menus can't be glass. */
+select option {
+	background-color: var(--duh-space) !important;
+}
+
+/* The page you're on, in the sidebar. */
+.sidebar-content a[aria-current='page'] {
+	color: #fff !important;
+	background: linear-gradient(90deg, rgb(124 58 237 / 0.9), rgb(99 102 241 / 0.75)) !important;
+	box-shadow: 0 0 24px -6px rgb(139 92 246 / 0.8);
+}
+
+/* The sidebar slides over the page on phones: it needs to hide what's behind. */
+@media (max-width: 49.99rem) {
+	:root {
+		--sl-color-bg-sidebar: var(--duh-space);
+	}
+}
+
+.right-sidebar {
+	background: transparent;
+}
+
+/* ---- Type ---------------------------------------------------------- */
+
+h1,
+h2,
+h3,
+.sl-markdown-content :is(h1, h2, h3, h4),
+.site-title {
+	font-family: var(--duh-font-display);
+	letter-spacing: -0.02em;
+}
+
+.site-title {
+	font-weight: 700;
+	font-size: var(--sl-text-xl);
+}
+
+/* Page titles on the doc pages glow a little. */
+:root:not([data-theme='light']) .content-panel h1#_top {
+	text-shadow: 0 0 32px rgb(139 92 246 / 0.45);
+}
+
+/* ---- Pieces -------------------------------------------------------- */
+
+.sl-link-button.primary {
+	background: linear-gradient(135deg, #7c3aed, #a855f7 55%, #6366f1);
+	border: 0;
+	color: #fff;
+	box-shadow: 0 8px 30px -8px rgb(124 58 237 / 0.8);
+	transition:
+		transform 0.2s,
+		box-shadow 0.2s;
+}
+.sl-link-button.primary:hover {
+	transform: translateY(-2px);
+	box-shadow: 0 12px 40px -8px rgb(168 85 247 / 0.9);
+	color: #fff;
+}
+
+.card,
+.sl-link-card {
+	border: 1px solid var(--duh-glass-border) !important;
+	border-radius: 1rem !important;
+	background: var(--duh-glass) !important;
+	backdrop-filter: blur(10px);
+	-webkit-backdrop-filter: blur(10px);
+	transition:
+		transform 0.25s,
+		border-color 0.25s,
+		box-shadow 0.25s;
+}
+.card:hover,
+.sl-link-card:hover {
+	transform: translateY(-4px);
+	border-color: rgb(167 139 250 / 0.6) !important;
+	box-shadow: 0 18px 50px -20px rgb(124 58 237 / 0.7);
+}
+.card .icon {
+	border-radius: 0.6rem;
+	box-shadow: 0 0 20px rgb(139 92 246 / 0.35);
+}
+
+.sl-markdown-content :is(table, pre, .expressive-code .frame) {
+	border-radius: 0.6rem;
+}
+
+.starlight-aside {
+	border-radius: 0.6rem;
+	backdrop-filter: blur(6px);
+}
+
+/* Screenshots in the docs float in their own frame. */
+.sl-markdown-content img {
+	border-radius: 0.75rem;
+	border: 1px solid var(--duh-glass-border);
+	box-shadow: 0 20px 60px -25px rgb(124 58 237 / 0.7);
+}
+/* …but the logo at the top of the README is round, and frameless. */
+.sl-markdown-content img[src$='/duh-studio.svg'] {
+	border: 0;
+	border-radius: 0;
+	box-shadow: none;
+}
+
+/* The home page's sections. */
+[data-has-hero] .sl-markdown-content > h2 {
+	margin-top: 4rem;
+	font-size: clamp(var(--sl-text-2xl), 1rem + 2vw, var(--sl-text-4xl));
+}
+
+@media (prefers-reduced-motion: reduce) {
+	body::before,
+	body::after,
+	[data-has-hero] .main-frame::before {
+		animation: none !important;
+	}
+	.card,
+	.sl-link-card,
+	.sl-link-button.primary {
+		transition: none;
+	}
+}

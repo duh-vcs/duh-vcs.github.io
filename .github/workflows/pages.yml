@@ -1,0 +1,73 @@
+# Builds the site from this repo and the docs on duh's main branch, and
+# publishes it to https://duh-vcs.github.io/.
+#
+# It runs when this repo changes, every day (to pick up changes to duh's
+# docs), by hand, and when duh sends a "docs" repository_dispatch event.
+#
+# Needs this repository's Settings → Pages → Source set to "GitHub Actions".
+
+name: pages
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '17 4 * * *'
+  workflow_dispatch:
+  repository_dispatch:
+    types: [docs]
+
+permissions: {}
+
+# One publish at a time, and the newest wins.
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fetch duh's docs
+        uses: actions/checkout@v4
+        with:
+          repository: duh-vcs/duh
+          ref: main
+          path: duh
+          sparse-checkout: |
+            README.md
+            CONTRIBUTING.md
+            docs
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+
+      # Syncs the docs first (prebuild), and fails on any broken link.
+      - run: npm run build
+        env:
+          DUH_DIR: duh
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

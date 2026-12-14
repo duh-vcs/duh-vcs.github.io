@@ -1,0 +1,25 @@
+{
+	"name": "duh-vcs.github.io",
+	"type": "module",
+	"version": "0.0.1",
+	"scripts": {
+		"sync": "node scripts/sync-docs.mjs",
+		"predev": "node scripts/sync-docs.mjs",
+		"dev": "astro dev",
+		"prebuild": "node scripts/sync-docs.mjs",
+		"build": "astro build",
+		"preview": "astro preview",
+		"astro": "astro",
+		"logo": "node scripts/draw-logo.mjs"
+	},
+	"dependencies": {
+		"@astrojs/starlight": "^0.43.3",
+		"@fontsource-variable/space-grotesk": "^5.3.1",
+		"astro": "^7.3.6",
+		"sharp": "^0.35.3"
+	},
+	"private": true,
+	"devDependencies": {
+		"starlight-links-validator": "^0.27.2"
+	}
+}

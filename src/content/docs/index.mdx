@@ -1,0 +1,78 @@
+---
+title: DUH
+description: Version control for files that aren't text. DUH keeps every version of your Blender scenes, FreeCAD models, images, audio and video projects, storing only the bytes that changed.
+template: splash
+editUrl: false
+hero:
+  title: Version control for files that aren't text
+  tagline: DUH keeps every version of your Blender scenes, FreeCAD models, GIMP images, audio and video projects. Each save stores only the bytes that changed, and you get every version back exactly, byte for byte.
+  image:
+    file: ./images/main-dark.png
+    alt: "DUH Studio: the timeline of saves, and your changed files with what to save"
+  actions:
+    - text: Get started
+      link: /getting-started/
+      icon: right-arrow
+    - text: Download
+      link: https://github.com/duh-vcs/duh/releases/latest
+      icon: external
+      variant: minimal
+    - text: View on GitHub
+      link: https://github.com/duh-vcs/duh
+      icon: github
+      variant: minimal
+---
+
+import { Card, CardGrid, LinkCard, Aside } from '@astrojs/starlight/components';
+
+<Aside type="caution" title="Young and experimental">
+DUH's storage engine is tested hard, but the save format may still change
+before 1.0, so **keep a backup of anything you put in DUH** until then. There
+is no merging: two people editing the same draft take turns.
+</Aside>
+
+## Why DUH
+
+<CardGrid>
+	<Card title="Made for big binary files" icon="seti:image">
+		Content-defined chunking means an edit only costs the bytes around it.
+		A one-byte change to a 2 GB scene stays small.
+	</Card>
+	<Card title="A desktop app, not just a terminal" icon="laptop">
+		DUH Studio does everything the command line does, in a window: tick
+		the files you want, write what changed, press Save.
+	</Card>
+	<Card title="Share through storage you have" icon="external">
+		A folder, a USB drive, a NAS, S3, Google Drive, Dropbox, SFTP. There's
+		no server to run.
+	</Card>
+	<Card title="Every version, provably intact" icon="approve-check">
+		`duh check` rebuilds every version of every file and proves it matches
+		what you saved, byte for byte.
+	</Card>
+</CardGrid>
+
+## Start here
+
+<CardGrid>
+	<LinkCard
+		title="New to version control?"
+		description="What a save is, why you pick files, and what drafts and places are."
+		href="/concepts/"
+	/>
+	<LinkCard
+		title="Know git?"
+		description="Every git command you know, mapped to DUH's, and the few places it works differently."
+		href="/for-git-users/"
+	/>
+	<LinkCard
+		title="Install"
+		description="DUH Studio and the command line, for Linux, Windows and macOS."
+		href="/overview/#install"
+	/>
+	<LinkCard
+		title="Every command"
+		description="The full reference for the command line."
+		href="/reference/commands/"
+	/>
+</CardGrid>

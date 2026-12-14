@@ -1,0 +1,307 @@
+---
+// The home page's hero, in place of Starlight's: the Studio screenshot in
+// a floating window, circled by orbits and the kinds of files DUH keeps.
+// Title, tagline, image and buttons still come from index.mdx's frontmatter.
+import { Image } from 'astro:assets';
+import { LinkButton } from '@astrojs/starlight/components';
+
+// Starlight's id for the page title, which "skip to content" links to.
+const PAGE_TITLE_ID = '_top';
+
+const { data } = Astro.locals.starlightRoute.entry;
+const { title = data.title, tagline, image, actions = [] } = data.hero || {};
+const file = image && 'file' in image ? image.file : undefined;
+
+// The last two words of the title get the gradient: "…files that aren't
+// text" → "aren't text".
+const words = title.split(' ');
+const plain = words.slice(0, -2).join(' ');
+const glow = words.slice(-2).join(' ');
+
+const orbiting = ['.blend', '.FCStd', '.psd', '.wav', '.kra', '.mp4'];
+---
+
+<div class="space-hero">
+	<div class="copy">
+		<p class="eyebrow"><span class="dot"></span>Free and open source · Linux, Windows, macOS</p>
+		<h1 id={PAGE_TITLE_ID} data-page-title>
+			{plain} <span class="glow">{glow}</span>
+		</h1>
+		{tagline && <p class="tagline" set:html={tagline} />}
+		{
+			actions.length > 0 && (
+				<div class="actions">
+					{actions.map(({ icon, link: href, text, variant, attrs }) => (
+						<LinkButton {href} {variant} icon={icon?.name} {...attrs}>
+							{text}
+						</LinkButton>
+					))}
+				</div>
+			)
+		}
+	</div>
+
+	<div class="visual" aria-hidden={file ? undefined : 'true'}>
+		<div class="halo"></div>
+		<div class="orbit orbit-1"><span class="planet"></span></div>
+		<div class="orbit orbit-2"><span class="planet small"></span></div>
+		{
+			orbiting.map((ext, i) => (
+				<span class="chip" style={`--i:${i}; --n:${orbiting.length}`} aria-hidden="true">
+					{ext}
+				</span>
+			))
+		}
+		{
+			file && (
+				<div class="window">
+					<div class="bar" aria-hidden="true">
+						<span />
+						<span />
+						<span />
+					</div>
+					<Image
+						src={file}
+						alt={image?.alt ?? ''}
+						widths={[480, 720, 960, 1280]}
+						sizes="(min-width: 72rem) 36rem, (min-width: 50rem) 45vw, 92vw"
+						loading="eager"
+						fetchpriority="high"
+					/>
+				</div>
+			)
+		}
+	</div>
+</div>
+
+<style>
+	.space-hero {
+		position: relative;
+		display: grid;
+		gap: 3rem;
+		align-items: center;
+		padding-block: 2rem 3rem;
+	}
+	@media (min-width: 50rem) {
+		.space-hero {
+			grid-template-columns: 1.05fr 1fr;
+			padding-block: clamp(3rem, 10vmin, 7rem);
+		}
+	}
+
+	.copy {
+		display: flex;
+		flex-direction: column;
+		gap: 1.5rem;
+		align-items: flex-start;
+	}
+
+	.eyebrow {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.6rem;
+		margin: 0;
+		padding: 0.35rem 0.9rem;
+		border: 1px solid var(--duh-glass-border);
+		border-radius: 999px;
+		background: var(--duh-glass);
+		backdrop-filter: blur(8px);
+		font-size: var(--sl-text-sm);
+		color: var(--sl-color-gray-2);
+	}
+	.dot {
+		width: 0.5rem;
+		height: 0.5rem;
+		border-radius: 50%;
+		background: #34d399;
+		box-shadow: 0 0 0 0 rgb(52 211 153 / 0.6);
+		animation: ping 2.4s ease-out infinite;
+	}
+
+	h1 {
+		margin: 0;
+		font-family: var(--duh-font-display);
+		font-size: clamp(2.5rem, 1rem + 5vw, 4.75rem);
+		line-height: 1.02;
+		letter-spacing: -0.035em;
+		font-weight: 700;
+		color: var(--sl-color-white);
+	}
+	.glow {
+		background: linear-gradient(100deg, #a78bfa 0%, #f0abfc 35%, #67e8f9 70%, #a78bfa 100%);
+		background-size: 200% auto;
+		-webkit-background-clip: text;
+		background-clip: text;
+		color: transparent;
+		animation: sheen 8s linear infinite;
+		filter: drop-shadow(0 0 24px rgb(167 139 250 / 0.35));
+	}
+	:global([data-theme='light']) .glow {
+		background-image: linear-gradient(100deg, #6d28d9 0%, #c026d3 35%, #0891b2 70%, #6d28d9 100%);
+		filter: none;
+	}
+
+	.tagline {
+		margin: 0;
+		max-width: 36rem;
+		font-size: clamp(var(--sl-text-base), 0.5rem + 1.2vw, var(--sl-text-xl));
+		line-height: 1.6;
+		color: var(--sl-color-gray-2);
+	}
+
+	.actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.75rem 1.5rem;
+		align-items: center;
+	}
+
+	/* The picture and everything circling it. */
+	.visual {
+		position: relative;
+		display: grid;
+		place-items: center;
+		aspect-ratio: 1 / 0.9;
+		width: 100%;
+		max-width: 38rem;
+		margin-inline: auto;
+	}
+	.halo {
+		position: absolute;
+		inset: 12%;
+		border-radius: 50%;
+		background:
+			radial-gradient(circle at 35% 40%, rgb(124 58 237 / 0.55), transparent 60%),
+			radial-gradient(circle at 70% 65%, rgb(34 211 238 / 0.35), transparent 60%);
+		filter: blur(40px);
+		animation: breathe 9s ease-in-out infinite;
+	}
+	.orbit {
+		position: absolute;
+		inset: 2%;
+		border: 1px dashed var(--duh-orbit);
+		border-radius: 50%;
+		transform: rotateX(68deg) rotateZ(0deg);
+		animation: spin 40s linear infinite;
+	}
+	.orbit-2 {
+		inset: 16%;
+		border-style: solid;
+		animation-duration: 26s;
+		animation-direction: reverse;
+	}
+	.planet {
+		position: absolute;
+		top: -0.45rem;
+		left: 50%;
+		width: 0.9rem;
+		height: 0.9rem;
+		border-radius: 50%;
+		background: radial-gradient(circle at 35% 35%, #f5f3ff, #a78bfa 45%, #5b21b6);
+		box-shadow: 0 0 18px #a78bfa;
+	}
+	.planet.small {
+		width: 0.55rem;
+		height: 0.55rem;
+		top: -0.28rem;
+		background: radial-gradient(circle at 35% 35%, #ecfeff, #22d3ee 50%, #0e7490);
+		box-shadow: 0 0 14px #22d3ee;
+	}
+
+	.window {
+		position: relative;
+		z-index: 1;
+		width: 88%;
+		border: 1px solid var(--duh-glass-border);
+		border-radius: 0.9rem;
+		background: rgb(10 8 24 / 0.85);
+		box-shadow:
+			0 0 0 1px rgb(167 139 250 / 0.15),
+			0 30px 80px -20px rgb(124 58 237 / 0.6),
+			0 0 120px -30px rgb(34 211 238 / 0.5);
+		overflow: hidden;
+		transform: perspective(1400px) rotateY(-8deg) rotateX(4deg);
+		animation: float 7s ease-in-out infinite;
+	}
+	.bar {
+		display: flex;
+		gap: 0.4rem;
+		padding: 0.55rem 0.75rem;
+		border-bottom: 1px solid rgb(255 255 255 / 0.06);
+	}
+	.bar span {
+		width: 0.6rem;
+		height: 0.6rem;
+		border-radius: 50%;
+		background: rgb(255 255 255 / 0.18);
+	}
+	.window :global(img) {
+		display: block;
+		width: 100%;
+		height: auto;
+		border-radius: 0;
+		box-shadow: none;
+	}
+
+	/* File types drifting around the window, spread evenly on a circle. */
+	.chip {
+		--angle: calc(360deg / var(--n) * var(--i) - 60deg);
+		position: absolute;
+		z-index: 2;
+		top: 50%;
+		left: 50%;
+		padding: 0.25rem 0.6rem;
+		border: 1px solid var(--duh-glass-border);
+		border-radius: 999px;
+		background: var(--duh-glass-strong);
+		backdrop-filter: blur(10px);
+		font-family: var(--sl-font-mono, monospace);
+		font-size: var(--sl-text-xs);
+		color: var(--sl-color-gray-1);
+		white-space: nowrap;
+		transform: translate(-50%, -50%) rotate(var(--angle)) translateX(min(19rem, 36vw))
+			rotate(calc(-1 * var(--angle)));
+		animation: bob 6s ease-in-out infinite;
+		animation-delay: calc(var(--i) * -1s);
+	}
+
+	@keyframes spin {
+		to {
+			transform: rotateX(68deg) rotateZ(360deg);
+		}
+	}
+	@keyframes float {
+		50% {
+			transform: perspective(1400px) rotateY(-4deg) rotateX(2deg) translateY(-12px);
+		}
+	}
+	@keyframes bob {
+		50% {
+			margin-top: -10px;
+		}
+	}
+	@keyframes breathe {
+		50% {
+			opacity: 0.7;
+			transform: scale(1.08);
+		}
+	}
+	@keyframes sheen {
+		to {
+			background-position: 200% center;
+		}
+	}
+	@keyframes ping {
+		70%,
+		100% {
+			box-shadow: 0 0 0 8px rgb(52 211 153 / 0);
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.space-hero *,
+		.window {
+			animation: none !important;
+		}
+	}
+</style>
