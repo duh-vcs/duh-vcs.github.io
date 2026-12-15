@@ -1,8 +1,10 @@
 # Builds the site from this repo and the docs on duh's main branch, and
 # publishes it to https://duh-vcs.github.io/.
 #
-# It runs when this repo changes, every day (to pick up changes to duh's
+# It publishes when main changes, every day (to pick up changes to duh's
 # docs), by hand, and when duh sends a "docs" repository_dispatch event.
+# Pull requests are built and checked (every link must work) but not
+# published.
 #
 # Needs this repository's Settings → Pages → Source set to "GitHub Actions".
 
@@ -11,6 +13,7 @@ name: pages
 on:
   push:
     branches: [main]
+  pull_request:
   schedule:
     - cron: '17 4 * * *'
   workflow_dispatch:
@@ -19,9 +22,9 @@ on:
 
 permissions: {}
 
-# One publish at a time, and the newest wins.
+# One run per branch or pull request at a time, and the newest wins.
 concurrency:
-  group: pages
+  group: pages-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -56,11 +59,13 @@ jobs:
           DUH_DIR: duh
 
       - uses: actions/upload-pages-artifact@v3
+        if: github.event_name != 'pull_request'
         with:
           path: dist
 
   deploy:
     needs: build
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     permissions:
       pages: write
