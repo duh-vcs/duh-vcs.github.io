@@ -1,8 +1,9 @@
 # Builds the site from this repo and the docs on duh's main branch, and
 # publishes it to https://duh-vcs.github.io/.
 #
-# It publishes when main changes, every day (to pick up changes to duh's
-# docs), by hand, and when duh sends a "docs" repository_dispatch event.
+# It publishes when main changes, when duh's docs change (duh's
+# .github/workflows/site.yml starts it by hand, with its SITE_TOKEN), every
+# day in case that missed anything, and by hand.
 # Pull requests are built and checked (every link must work) but not
 # published.
 #
@@ -17,8 +18,6 @@ on:
   schedule:
     - cron: '17 4 * * *'
   workflow_dispatch:
-  repository_dispatch:
-    types: [docs]
 
 permissions: {}
 

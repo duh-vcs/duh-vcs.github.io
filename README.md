@@ -32,7 +32,10 @@ sidebar in `astro.config.mjs`.
 ## Publishing
 
 `.github/workflows/pages.yml` builds from duh's `main` and publishes on every
-push here, once a day, and on demand (Actions → pages → Run workflow).
+push here, whenever duh's docs change (duh's `.github/workflows/site.yml`
+starts it, with a token kept as duh's `SITE_TOKEN` secret), once a day, and
+on demand (Actions → pages → Run workflow). Pull requests are built and
+link-checked, but not published.
 
 ## The logo
 
