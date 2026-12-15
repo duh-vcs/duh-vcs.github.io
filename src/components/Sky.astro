@@ -1,0 +1,419 @@
+---
+// The live sky behind every page: bright stars that twinkle one by one,
+// planets that drift and spin, small spiral galaxies turning, quasars with
+// pulsing jets, and shooting stars. It's made here, when the site is
+// built, from a seeded random, so it's the same sky on every visit.
+// Everything moves with CSS only (transform and opacity), and nothing
+// moves for prefers-reduced-motion. The faint dust of stars behind it all
+// is theme.css's body::before and ::after.
+
+let seed = 20261214;
+const rand = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
+const pick = <T,>(xs: T[]) => xs[Math.floor(rand() * xs.length)];
+const r1 = (v: number) => Math.round(v * 10) / 10;
+
+// Bright stars, anywhere.
+const stars = Array.from({ length: 64 }, () => ({
+	x: r1(rand() * 100),
+	y: r1(rand() * 100),
+	size: r1(1.5 + rand() ** 2 * 3.5),
+	spikes: rand() < 0.35,
+	color: pick(['#ffffff', '#ffffff', '#e9d5ff', '#c4b5fd', '#a5f3fc', '#fde68a', '#fbcfe8']),
+	dur: r1(2.5 + rand() * 4.5),
+	delay: r1(-rand() * 7),
+}));
+
+// Planets, near the edges so they stay out from behind the text.
+type Planet = {
+	x: number; y: number; size: number; bands: string[]; spin: number;
+	ring?: string; moon?: boolean; drift: number; tilt: number;
+};
+const planets: Planet[] = [
+	{ x: 4, y: 18, size: 74, bands: ['#f0abfc', '#c084fc', '#e879f9', '#a855f7', '#f5d0fe'], spin: 40, ring: '#f5d0fe', drift: 26, tilt: -18 },
+	{ x: 91, y: 64, size: 58, bands: ['#67e8f9', '#22d3ee', '#0e7490', '#a5f3fc', '#06b6d4'], spin: 28, moon: true, drift: 32, tilt: 12 },
+	{ x: 88, y: 12, size: 30, bands: ['#fdba74', '#f97316', '#fed7aa', '#c2410c'], spin: 18, drift: 22, tilt: 5 },
+	{ x: 7, y: 78, size: 40, bands: ['#a7f3d0', '#34d399', '#065f46', '#6ee7b7'], spin: 34, ring: '#a7f3d0', drift: 30, tilt: 24 },
+	{ x: 50, y: 92, size: 22, bands: ['#e2e8f0', '#94a3b8', '#cbd5e1'], spin: 22, drift: 20, tilt: 0 },
+];
+
+// Spiral galaxies: dots along two logarithmic arms, densest at the core.
+const galaxies = [
+	{ x: 78, y: 34, size: 70, turn: 160, tilt: 0.45, angle: -25, hue: ['#c4b5fd', '#f0abfc'] },
+	{ x: 18, y: 50, size: 46, turn: 200, tilt: 0.6, angle: 30, hue: ['#a5f3fc', '#c4b5fd'] },
+	{ x: 62, y: 6, size: 36, turn: 140, tilt: 0.35, angle: 10, hue: ['#fbcfe8', '#fde68a'] },
+].map((g) => {
+	const dots: { x: number; y: number; r: number; o: number; c: string }[] = [];
+	for (let arm = 0; arm < 2; arm++) {
+		for (let i = 0; i < 70; i++) {
+			const t = i / 70;
+			const a = arm * Math.PI + t * Math.PI * 3.2;
+			const d = 4 + t * 44 + (rand() - 0.5) * 7 * t;
+			dots.push({
+				x: r1(Math.cos(a) * d + (rand() - 0.5) * 3),
+				y: r1(Math.sin(a) * d + (rand() - 0.5) * 3),
+				r: r1(0.5 + (1 - t) * 1.4 * rand()),
+				o: r1(0.25 + (1 - t) * 0.7),
+				c: g.hue[i % 2],
+			});
+		}
+	}
+	return { ...g, dots };
+});
+
+// Quasars: a hot core with two jets.
+const quasars = [
+	{ x: 30, y: 26, size: 34, angle: 35, dur: 3.2 },
+	{ x: 72, y: 84, size: 26, angle: -50, dur: 4.1 },
+];
+
+// Shooting stars: where they start, which way they go, how often.
+const meteors = Array.from({ length: 6 }, (_, i) => ({
+	x: r1(15 + rand() * 80),
+	y: r1(rand() * 45),
+	angle: r1(-(15 + rand() * 30)), // the tail points up and right; it falls down and left
+	length: Math.round(90 + rand() * 120),
+	every: r1(9 + rand() * 14),
+	delay: r1(i * 3.7 + rand() * 3),
+}));
+---
+
+<div class="sky" aria-hidden="true">
+	{
+		galaxies.map((g, i) => (
+			<div class="galaxy" style={`left:${g.x}%;top:${g.y}%;--size:${g.size}px;--turn:${g.turn}s;--angle:${g.angle}deg;--tilt:${g.tilt}`}>
+				<svg viewBox="-55 -55 110 110">
+					<defs>
+						<radialGradient id={`gcore${i}`}>
+							<stop offset="0" stop-color="#ffffff" />
+							<stop offset="0.35" stop-color={g.hue[0]} stop-opacity="0.6" />
+							<stop offset="1" stop-color={g.hue[0]} stop-opacity="0" />
+						</radialGradient>
+					</defs>
+					<g class="spin">
+						<circle r="40" fill={`url(#gcore${i})`} opacity="0.35" />
+						{g.dots.map((d) => <circle cx={d.x} cy={d.y} r={d.r} fill={d.c} opacity={d.o} />)}
+						<circle r="7" fill={`url(#gcore${i})`} />
+					</g>
+				</svg>
+			</div>
+		))
+	}
+
+	{
+		quasars.map((q) => (
+			<div class="quasar" style={`left:${q.x}%;top:${q.y}%;--size:${q.size}px;--angle:${q.angle}deg;--dur:${q.dur}s`}>
+				<span class="jet" />
+				<span class="jet other" />
+				<span class="core" />
+			</div>
+		))
+	}
+
+	{
+		stars.map((s) => (
+			<i
+				class:list={['star', { spikes: s.spikes }]}
+				style={`left:${s.x}%;top:${s.y}%;--size:${s.size}px;--c:${s.color};--dur:${s.dur}s;--delay:${s.delay}s`}
+			/>
+		))
+	}
+
+	{
+		planets.map((p, i) => {
+			const w = 60; // one copy of the bands; two side by side scroll as one
+			const h = 60 / p.bands.length;
+			return (
+				<div class="planet" style={`left:${p.x}%;top:${p.y}%;--size:${p.size}px;--spin:${p.spin}s;--drift:${p.drift}s;--tilt:${p.tilt}deg`}>
+					<svg viewBox="-50 -50 100 100">
+						<defs>
+							<clipPath id={`pdisc${i}`}>
+								<circle r="30" />
+							</clipPath>
+							<radialGradient id={`pshade${i}`} cx="0.35" cy="0.32" r="0.75">
+								<stop offset="0" stop-color="#ffffff" stop-opacity="0.45" />
+								<stop offset="0.45" stop-color="#ffffff" stop-opacity="0" />
+								<stop offset="0.8" stop-color="#05031a" stop-opacity="0.45" />
+								<stop offset="1" stop-color="#05031a" stop-opacity="0.85" />
+							</radialGradient>
+							<clipPath id={`pback${i}`}>
+								<rect x="-60" y="-60" width="120" height="60" />
+							</clipPath>
+							<clipPath id={`pfront${i}`}>
+								<rect x="-60" y="0" width="120" height="60" />
+							</clipPath>
+						</defs>
+						<g transform={`rotate(${p.tilt})`}>
+							{p.ring && (
+								<ellipse rx="46" ry="11" fill="none" stroke={p.ring} stroke-width="4" opacity="0.7" clip-path={`url(#pback${i})`} />
+							)}
+							{p.moon && (
+								<g transform="scale(1 0.32)" clip-path={`url(#pback${i})`}>
+									<g class="orbit">
+										<circle cx="44" r="4.5" fill="#e2e8f0" />
+									</g>
+								</g>
+							)}
+							<g clip-path={`url(#pdisc${i})`}>
+								<g class="bands">
+									{[0, 1].map((copy) =>
+										p.bands.map((c, j) => (
+											<rect x={-30 + copy * w} y={-30 + j * h} width={w + 0.5} height={h + 0.5} fill={c} />
+										)),
+									)}
+									{/* Storms and swirls, scrolling with the bands. */}
+									{[0, 1].map((copy) => (
+										<ellipse cx={-12 + copy * w} cy="8" rx="7" ry="3.5" fill="#ffffff" opacity="0.28" />
+									))}
+								</g>
+								<circle r="30" fill={`url(#pshade${i})`} />
+							</g>
+							{p.ring && (
+								<ellipse rx="46" ry="11" fill="none" stroke={p.ring} stroke-width="4" clip-path={`url(#pfront${i})`} />
+							)}
+							{p.moon && (
+								<g transform="scale(1 0.32)" clip-path={`url(#pfront${i})`}>
+									<g class="orbit">
+										<circle cx="44" r="4.5" fill="#e2e8f0" />
+									</g>
+								</g>
+							)}
+						</g>
+					</svg>
+				</div>
+			);
+		})
+	}
+
+	{
+		meteors.map((m) => (
+			<span
+				class="meteor"
+				style={`left:${m.x}%;top:${m.y}%;--angle:${m.angle}deg;--length:${m.length}px;--every:${m.every}s;--delay:${m.delay}s`}
+			/>
+		))
+	}
+</div>
+
+<style>
+	.sky {
+		position: fixed;
+		inset: 0;
+		z-index: -1;
+		overflow: hidden;
+		pointer-events: none;
+	}
+	/* Quieter behind the docs, where people read. */
+	:global(html:not([data-has-hero])) .sky {
+		opacity: 0.7;
+	}
+	:global([data-theme='light']) .sky {
+		opacity: 0.55;
+	}
+
+	/* -- Stars -- */
+	.star {
+		position: absolute;
+		width: var(--size);
+		height: var(--size);
+		margin: calc(var(--size) / -2);
+		border-radius: 50%;
+		background: var(--c);
+		box-shadow:
+			0 0 calc(var(--size) * 2) var(--c),
+			0 0 calc(var(--size) * 5) color-mix(in srgb, var(--c) 45%, transparent);
+		animation: twinkle var(--dur) ease-in-out var(--delay) infinite;
+	}
+	.star.spikes::before,
+	.star.spikes::after {
+		content: '';
+		position: absolute;
+		left: 50%;
+		top: 50%;
+		width: calc(var(--size) * 7);
+		height: 1px;
+		background: linear-gradient(90deg, transparent, var(--c), transparent);
+		transform: translate(-50%, -50%);
+	}
+	.star.spikes::after {
+		transform: translate(-50%, -50%) rotate(90deg);
+	}
+	:global([data-theme='light']) .star {
+		--c: #7c3aed !important;
+		box-shadow: 0 0 calc(var(--size) * 2) rgb(124 58 237 / 0.5);
+	}
+	@keyframes twinkle {
+		0%,
+		100% {
+			opacity: 1;
+			transform: scale(1);
+		}
+		50% {
+			opacity: 0.25;
+			transform: scale(0.55);
+		}
+	}
+
+	/* -- Planets -- */
+	.planet {
+		position: absolute;
+		width: var(--size);
+		height: var(--size);
+		margin: calc(var(--size) / -2);
+		filter: drop-shadow(0 0 calc(var(--size) / 5) rgb(167 139 250 / 0.35));
+		animation: drift var(--drift) ease-in-out infinite;
+	}
+	.planet svg {
+		width: 100%;
+		height: 100%;
+		overflow: visible;
+	}
+	.bands {
+		animation: spin var(--spin) linear infinite;
+	}
+	.orbit {
+		transform-box: view-box;
+		transform-origin: 0 0;
+		animation: orbit 14s linear infinite;
+	}
+	@keyframes spin {
+		to {
+			transform: translateX(-60px);
+		}
+	}
+	@keyframes orbit {
+		to {
+			transform: rotate(360deg);
+		}
+	}
+	@keyframes drift {
+		0%,
+		100% {
+			transform: translate(0, 0) rotate(0deg);
+		}
+		33% {
+			transform: translate(14px, -18px) rotate(4deg);
+		}
+		66% {
+			transform: translate(-10px, 10px) rotate(-3deg);
+		}
+	}
+
+	/* -- Galaxies -- */
+	.galaxy {
+		position: absolute;
+		width: var(--size);
+		height: var(--size);
+		margin: calc(var(--size) / -2);
+		transform: rotate(var(--angle)) scaleY(var(--tilt));
+		opacity: 0.8;
+	}
+	.galaxy svg {
+		width: 100%;
+		height: 100%;
+		overflow: visible;
+	}
+	.galaxy .spin {
+		transform-box: view-box;
+		transform-origin: 0 0;
+		animation: orbit var(--turn) linear infinite;
+	}
+
+	/* -- Quasars -- */
+	.quasar {
+		position: absolute;
+		width: var(--size);
+		height: var(--size);
+		margin: calc(var(--size) / -2);
+		transform: rotate(var(--angle));
+	}
+	.quasar .core {
+		position: absolute;
+		inset: 38%;
+		border-radius: 50%;
+		background: #ffffff;
+		box-shadow:
+			0 0 8px 2px #ffffff,
+			0 0 18px 6px #a5f3fc,
+			0 0 40px 12px rgb(139 92 246 / 0.55);
+		animation: pulse var(--dur) ease-in-out infinite;
+	}
+	.quasar .jet {
+		position: absolute;
+		left: 50%;
+		top: 50%;
+		width: 2px;
+		height: calc(var(--size) * 1.6);
+		margin-left: -1px;
+		transform-origin: 50% 0;
+		background: linear-gradient(180deg, #a5f3fc, rgb(139 92 246 / 0.6) 40%, transparent);
+		filter: blur(0.6px);
+		animation: jet var(--dur) ease-in-out infinite;
+	}
+	.quasar .jet.other {
+		transform: rotate(180deg);
+	}
+	@keyframes pulse {
+		50% {
+			transform: scale(1.5);
+			opacity: 0.8;
+		}
+	}
+	@keyframes jet {
+		50% {
+			opacity: 0.45;
+			height: calc(var(--size) * 2.2);
+		}
+	}
+
+	/* -- Shooting stars -- */
+	.meteor {
+		position: absolute;
+		width: var(--length);
+		height: 2px;
+		border-radius: 2px;
+		background: linear-gradient(90deg, #ffffff, rgb(196 181 253 / 0.8) 20%, transparent);
+		transform-origin: 0 50%;
+		transform: rotate(var(--angle));
+		opacity: 0;
+		animation: meteor var(--every) linear var(--delay) infinite;
+	}
+	.meteor::before {
+		content: '';
+		position: absolute;
+		left: -2px;
+		top: -2px;
+		width: 6px;
+		height: 6px;
+		border-radius: 50%;
+		background: #ffffff;
+		box-shadow: 0 0 10px 3px rgb(255 255 255 / 0.8);
+	}
+	@keyframes meteor {
+		0% {
+			opacity: 0;
+			transform: rotate(var(--angle)) translateX(0);
+		}
+		1% {
+			opacity: 1;
+		}
+		7% {
+			opacity: 0;
+			transform: rotate(var(--angle)) translateX(calc(var(--length) * -3));
+		}
+		100% {
+			opacity: 0;
+			transform: rotate(var(--angle)) translateX(calc(var(--length) * -3));
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.sky *,
+		.sky *::before,
+		.sky *::after {
+			animation: none !important;
+		}
+		.meteor {
+			display: none;
+		}
+	}
+</style>

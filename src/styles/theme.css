@@ -171,6 +171,15 @@ body::after {
 	}
 }
 
+/* ---- The home page: no navbar; the hero has the logo instead. ---- */
+
+[data-has-hero] .header {
+	display: none;
+}
+[data-has-hero] .main-frame {
+	padding-top: 0;
+}
+
 /* ---- Glass --------------------------------------------------------- */
 
 :root {
@@ -205,6 +214,29 @@ select option {
 }
 
 /* ---- Type ---------------------------------------------------------- */
+
+/* All text glows a little: a dark halo keeps it clear of the stars behind
+   it, and a faint violet glow lifts it. Code stays crisp. */
+body {
+	text-shadow:
+		0 0 2px rgb(5 3 26 / 0.9),
+		0 0 10px rgb(5 3 26 / 0.85),
+		0 0 18px rgb(139 92 246 / 0.25);
+}
+:root[data-theme='light'] body {
+	text-shadow:
+		0 0 2px rgb(255 255 255 / 0.9),
+		0 0 10px rgb(255 255 255 / 0.85),
+		0 0 18px rgb(139 92 246 / 0.15);
+}
+.expressive-code,
+code,
+kbd,
+input,
+.sl-link-button.primary {
+	text-shadow: none;
+}
+
 
 h1,
 h2,

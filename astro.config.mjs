@@ -14,10 +14,12 @@ export default defineConfig({
 			logo: { src: './src/assets/logo.svg' },
 			favicon: '/favicon.svg',
 			customCss: ['@fontsource-variable/space-grotesk', './src/styles/theme.css'],
-			components: { Hero: './src/components/Hero.astro' },
+			components: { Hero: './src/components/Hero.astro', SkipLink: './src/components/SkipLink.astro' },
 			social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/duh-vcs/duh' }],
 			// Each synced page carries its own edit link, to the file in the duh repo.
 			lastUpdated: false,
+			// Code without the terminal-window frame round it.
+			expressiveCode: { defaultProps: { frame: 'none' } },
 			// Every link between pages, and every #heading it names, must exist.
 			plugins: [starlightLinksValidator()],
 			sidebar: [
